@@ -1,0 +1,47 @@
+name: Build MES-ERP-Mobile APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - 'apps/mobile-android/**'
+      - '.github/workflows/build-mobile-apk.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build MES-ERP-Mobile Release APK
+        working-directory: apps/mobile-android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Stage APK artifact
+        run: |
+          mkdir -p dist-apk
+          cp apps/mobile-android/app/build/outputs/apk/release/app-release.apk dist-apk/MES-ERP-Mobile.apk
+          ls -lh dist-apk/MES-ERP-Mobile.apk
+
+      - name: Upload MES-ERP-Mobile.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: MES-ERP-Mobile-APK
+          path: dist-apk/MES-ERP-Mobile.apk
+          retention-days: 90
